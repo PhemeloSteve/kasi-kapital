@@ -8,7 +8,8 @@ import {
   type VerifyState,
 } from "@/app/admin/mfa/actions";
 import { AuthField } from "./auth/AuthField";
-import { authErrorClass, authPrimaryClass, AuthSubmit } from "./auth/AuthButton";
+import { authPrimaryClass, AuthSubmit } from "./auth/AuthButton";
+import { FocusedAlert } from "./auth/FocusedAlert";
 
 /** Two-factor setup (first time) or code entry (every login) for administrators. */
 export function MfaForm({ existingFactorId }: { existingFactorId: string | null }) {
@@ -31,11 +32,7 @@ export function MfaForm({ existingFactorId }: { existingFactorId: string | null 
           Authenticator or Authy). This protects the verification and payout tools if your password
           is ever stolen.
         </p>
-        {enroll.status === "error" && (
-          <p role="alert" className={authErrorClass}>
-            {enroll.message}
-          </p>
-        )}
+        {enroll.status === "error" && <FocusedAlert signal={enroll}>{enroll.message}</FocusedAlert>}
         <button type="submit" disabled={enrolling} className={authPrimaryClass}>
           {enrolling ? "Preparing…" : "Set up my authenticator app"}
         </button>
@@ -76,11 +73,7 @@ export function MfaForm({ existingFactorId }: { existingFactorId: string | null 
           maxLength={7}
           centered
         />
-        {verify.status === "error" && (
-          <p role="alert" className={authErrorClass}>
-            {verify.message}
-          </p>
-        )}
+        {verify.status === "error" && <FocusedAlert signal={verify}>{verify.message}</FocusedAlert>}
         <AuthSubmit pending={verifying} pendingLabel="Checking…">
           Verify and continue
         </AuthSubmit>

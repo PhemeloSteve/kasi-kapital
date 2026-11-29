@@ -2,11 +2,12 @@
 
 import { Briefcase, HandCoins, HeartHandshake } from "lucide-react";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { signUpAction, type FormState } from "@/app/(auth)/actions";
 import { AuthField } from "./auth/AuthField";
+import { FocusedAlert } from "./auth/FocusedAlert";
 import { TurnstileField } from "./auth/TurnstileField";
-import { authErrorClass, authLinkClass, AuthSubmit } from "./auth/AuthButton";
+import { authLinkClass, AuthSubmit } from "./auth/AuthButton";
 
 const initial: FormState = { status: "idle" };
 
@@ -33,6 +34,20 @@ const roles = [
 
 export function SignUpForm() {
   const [state, action, pending] = useActionState(signUpAction, initial);
+  // What the person typed is kept in state, so the form's automatic reset after a mistake (which empties
+  // the password, as it should) cannot lose it.
+  const [fullName, setFullName] = useState(() => state.values?.fullName ?? "");
+  const [email, setEmail] = useState(() => state.values?.email ?? "");
+  const [role, setRole] = useState(() => state.values?.role ?? "");
+  const [consent, setConsent] = useState(() => state.values?.consent ?? false);
+
+  // After a mistake in a field, move focus to the first field that has a problem.
+  useEffect(() => {
+    if (state.status !== "error" || !state.fields) return;
+    document
+      .querySelector<HTMLElement>('form [aria-invalid="true"], form [data-invalid="true"]')
+      ?.focus();
+  }, [state]);
 
   if (state.status === "confirm_email") {
     return (
@@ -55,17 +70,14 @@ export function SignUpForm() {
         </p>
       </div>
 
-      {state.message && (
-        <p role="alert" className={authErrorClass}>
-          {state.message}
-        </p>
-      )}
+      {state.message && <FocusedAlert signal={state}>{state.message}</FocusedAlert>}
 
       <AuthField
         id="fullName"
         label="Full name"
         autoComplete="name"
-        defaultValue={state.values?.fullName}
+        value={fullName}
+        onChange={(event) => setFullName(event.target.value)}
         error={state.fields?.fullName}
         maxLength={100}
       />
@@ -75,7 +87,8 @@ export function SignUpForm() {
         type="email"
         inputMode="email"
         autoComplete="email"
-        defaultValue={state.values?.email}
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
         error={state.fields?.email}
       />
       <AuthField
@@ -104,7 +117,9 @@ export function SignUpForm() {
                 name="role"
                 value={value}
                 required
-                defaultChecked={state.values?.role === value}
+                defaultChecked={role === value}
+                onChange={() => setRole(value)}
+                data-invalid={state.fields?.role ? "true" : undefined}
                 className="mt-1 accent-[#FDFBF7] lg:accent-brand"
               />
               <Icon
@@ -131,7 +146,9 @@ export function SignUpForm() {
             type="checkbox"
             name="consent"
             required
-            defaultChecked={state.values?.consent}
+            defaultChecked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
+            data-invalid={state.fields?.consent ? "true" : undefined}
             className="mt-0.5 h-5 w-5 shrink-0 accent-[#FDFBF7] lg:accent-brand"
           />
           <span>
