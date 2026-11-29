@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useState } from "react";
+import { useState, type ChangeEventHandler } from "react";
 
 type Props = {
   id: string;
@@ -9,6 +9,9 @@ type Props = {
   type?: "text" | "email" | "password";
   autoComplete?: string;
   defaultValue?: string;
+  /** For fields whose text must survive the form's automatic reset after a failed attempt. */
+  value?: string;
+  onChange?: ChangeEventHandler<HTMLInputElement>;
   error?: string;
   hint?: string;
   minLength?: number;
